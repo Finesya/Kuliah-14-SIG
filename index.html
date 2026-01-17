@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="black" />
+    <title>WebGIS - Sebaran Petshop DIY</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+      * { 
+        margin: 0; 
+        padding: 0; 
+        box-sizing: border-box; 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      
+      body { 
+        background-color: #f0f2f5;
+        color: #333;
+        height: 100vh;
+        overflow: hidden;
+      }
+      
+      /* HEADER */
+      .header {
+        background: linear-gradient(135deg, #1a5276 0%, #2e86c1 100%);
+        color: white; 
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      }
+      
+      .header h1 { 
+        margin: 0 0 8px 0; 
+        font-size: 26px;
+        font-weight: 600;
+      }
+      
+      .header p { 
+        margin: 0; 
+        font-size: 14px; 
+        opacity: 0.9;
+        max-width: 800px;
+        margin: 0 auto;
+        line-height: 1.5;
+      }
+      
+      /* MAIN CONTAINER */
+      .container { 
+        display: flex; 
+        height: calc(100vh - 110px);
+        gap: 0;
+      }
+      
+      /* LEGENDA SIDEBAR */
+      .legend-sidebar {
+        width: 280px; 
+        background: white; 
+        padding: 20px;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.08);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+      
+      .legend-title {
+        color: #2c3e50; 
+        margin-bottom: 20px; 
+        padding-bottom: 12px;
+        border-bottom: 3px solid #3498db; 
+        text-align: center;
+        font-size: 18px; 
+        font-weight: 700;
+      }
+      
+      .legend-items {
+        flex: 1;
+      }
+      
+      .legend-item {
+        display: flex; 
+        align-items: center; 
+        margin-bottom: 12px;
+        padding: 12px 15px; 
+        border-radius: 8px; 
+        border: 1px solid #eaeaea;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #fafafa;
+      }
+      
+      .legend-item:hover {
+        background: #f0f7ff;
+        border-color: #3498db;
+        transform: translateX(5px);
+      }
+      
+      .legend-item.active {
+        background: #e3f2fd;
+        border-color: #2196f3;
+        box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
+      }
+      
+      .color-box {
+        width: 22px; 
+        height: 22px; 
+        border-radius: 4px;
+        margin-right: 15px; 
+        border: 2px solid white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      
+      .legend-label { 
+        font-weight: 600; 
+        flex: 1; 
+        font-size: 15px;
+        color: #444;
+      }
+      
+      /* RESET BUTTON */
+      .reset-btn {
+        background: linear-gradient(to right, #e74c3c, #c0392b);
+        color: white; 
+        border: none; 
+        padding: 14px;
+        width: 100%; 
+        border-radius: 8px; 
+        font-weight: 600; 
+        cursor: pointer;
+        margin-top: 20px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        letter-spacing: 0.5px;
+      }
+      
+      .reset-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+      }
+      
+      /* MAP AREA */
+      .map-area { 
+        flex: 1; 
+        position: relative;
+        background: #e9ecef;
+      }
+      
+      #map { 
+        height: 100%; 
+        width: 100%;
+      }
+      
+      /* SCALE CONTROL */
+      .scale-control {
+        position: absolute; 
+        bottom: 70px; 
+        left: 20px;
+        background: rgba(255, 255, 255, 0.95); 
+        padding: 10px 15px; 
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); 
+        font-weight: 600;
+        border-left: 4px solid #27ae60;
+        z-index: 800;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+      }
+      
+      .scale-label {
+        color: #555;
+      }
+      
+      .scale-value {
+        color: #2c3e50;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      
+      /* COMPASS - SUPER GEDE */
+      .compass-container {
+        position: absolute; 
+        top: 70px; 
+        right: 140px; /* DIKASIH JARAK DARI LAYER CONTROL */
+        z-index: 800;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+      
+      .compass {
+        width: 120px; /* SUPER GEDE */
+        height: 120px; /* SUPER GEDE */
+        background: transparent;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: default;
+        transition: transform 0.3s ease;
+        filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+      }
+      
+      .compass img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      
+      /* LAYER CONTROL - POSISI DIATAS COMPASS */
+      .leaflet-control-layers {
+        border-radius: 8px !important;
+        overflow: hidden !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+        margin-top: 70px !important; /* JAUH DARI ATAS */
+        margin-right: 20px !important; /* JAUH DARI KANAN */
+      }
+      
+      .leaflet-control-layers-toggle {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 6px !important;
+      }
+      
+      /* COORDINATE FOOTER */
+      .coordinate-footer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(26, 35, 126, 0.95);
+        color: white;
+        padding: 12px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 800;
+        border-top: 2px solid #3498db;
+      }
+      
+      .coord-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      
+      .coord-icon {
+        background: rgba(255, 255, 255, 0.15);
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+      
+      .coord-values {
+        display: flex;
+        flex-direction: column;
+      }
+      
+      .coord-label {
+        font-size: 11px;
+        opacity: 0.8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+      }
+      
+      .coord-value {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 14px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 5px 10px;
+        border-radius: 5px;
+        min-width: 160px;
+      }
+      
+      /* RESPONSIVE */
+      @media (max-width: 1024px) {
+        .container {
+          flex-direction: column;
+          height: auto;
+        }
+        
+        .legend-sidebar {
+          width: 100%;
+          height: auto;
+          padding: 15px;
+        }
+        
+        .legend-items {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 10px;
+        }
+        
+        .coordinate-footer {
+          flex-direction: column;
+          gap: 10px;
+          padding: 10px;
+        }
+        
+        .compass-container {
+          top: 50px;
+          right: 100px;
+        }
+        
+        .compass {
+          width: 90px;
+          height: 90px;
+        }
+        
+        .leaflet-control-layers {
+          margin-top: 50px !important;
+          margin-right: 15px !important;
+        }
+      }
+      
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 22px;
+        }
+        
+        .compass-container {
+          right: 80px;
+        }
+        
+        .compass {
+          width: 70px;
+          height: 70px;
+        }
+        
+        .leaflet-control-layers {
+          margin-top: 40px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <div class="header">
+      <h1>Peta Sebaran Petshop Daerah Istimewa Yogyakarta</h1>
+      <p>WebGIS Interaktif untuk Visualisasi Persebaran Usaha Petshop di DIY</p>
+    </div>
+    
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+      <!-- LEGENDA SIDEBAR -->
+      <div class="legend-sidebar">
+        <div class="legend-title">LEGENDA PETA</div>
+        
+        <div class="legend-items">
+          <div class="legend-item" data-district="Kota Yogyakarta">
+            <div class="color-box" style="background-color: #FF6B6B;"></div>
+            <div class="legend-label">Kota Yogyakarta</div>
+          </div>
+          
+          <div class="legend-item" data-district="Sleman">
+            <div class="color-box" style="background-color: #FFD700;"></div>
+            <div class="legend-label">Sleman</div>
+          </div>
+          
+          <div class="legend-item" data-district="Bantul">
+            <div class="color-box" style="background-color: #9B59B6;"></div>
+            <div class="legend-label">Bantul</div>
+          </div>
+          
+          <div class="legend-item" data-district="Kulon Progo">
+            <div class="color-box" style="background-color: #1DD1A1;"></div>
+            <div class="legend-label">Kulon Progo</div>
+          </div>
+          
+          <div class="legend-item" data-district="Gunungkidul">
+            <div class="color-box" style="background-color: #54A0FF;"></div>
+            <div class="legend-label">Gunungkidul</div>
+          </div>
+        </div>
+        
+        <button class="reset-btn" id="resetButton">
+          RESET PETA
+        </button>
+      </div>
+      
+      <!-- MAP AREA -->
+      <div class="map-area">
+
+        <!-- COMPASS SUPER GEDE -->
+        <div class="compass-container">
+          <div class="compass">
+            <!-- KOMPAS DARI FOLDER ASSETS KAMU - GEDE BANGET -->
+            <img src="assets/compass.png" alt="Kompas" id="compassImage">
+          </div>
+        </div>
+        
+        <!-- MAP -->
+        <div id="map"></div>
+        
+        <!-- SCALE CONTROL -->
+        <div class="scale-control">
+          <span class="scale-label">Skala:</span>
+          <span class="scale-value" id="scaleValue">1:100,000</span>
+        </div>
+        
+        <!-- COORDINATE FOOTER -->
+        <div class="coordinate-footer" id="coordinateFooter">
+          <div class="coord-item">
+            <div class="coord-icon">
+              📍
+            </div>
+            <div class="coord-values">
+              <div class="coord-label">Latitude</div>
+              <div class="coord-value" id="latValue">-7.90000°</div>
+            </div>
+          </div>
+          
+          <div class="coord-item">
+            <div class="coord-icon">
+              📍
+            </div>
+            <div class="coord-values">
+              <div class="coord-label">Longitude</div>
+              <div class="coord-value" id="lngValue">110.45000°</div>
+            </div>
+          </div>
+          
+          <div class="coord-item">
+            <div class="coord-icon">
+              🔍
+            </div>
+            <div class="coord-values">
+              <div class="coord-label">Zoom Level</div>
+              <div class="coord-value" id="zoomValue">10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ========== INITIALIZE MAP ==========
+      var map = L.map("map", {
+        zoomControl: false
+      }).setView([-7.9, 110.45], 10);
+      
+      // Add zoom control
+      L.control.zoom({
+        position: 'bottomright'
+      }).addTo(map);
+      
+      // ========== BASEMAPS ==========
+      var openstreetmap = L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        { 
+          maxZoom: 19, 
+          attribution: '© OpenStreetMap'
+        }
+      ).addTo(map);
+      
+      var satellite = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { 
+          attribution: "© Esri"
+        }
+      );
+      
+      var topography = L.tileLayer(
+        "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+        { 
+          maxZoom: 17, 
+          attribution: '© OpenTopoMap'
+        }
+      );
+      
+      // ========== LAYER CONTROL - POSISI TERPISAH ==========
+      L.control.layers({
+        "🗺️ Peta Standar": openstreetmap,
+        "🛰️ Citra Satelit": satellite,
+        "⛰️ Topografi": topography
+      }, {}, {
+        position: 'topright',
+        collapsed: true
+      }).addTo(map);
+      
+      // ========== GLOBAL VARIABLES ==========
+      var geoJsonLayer;
+      var selectedDistrictLayer = null;
+      var selectedDistrictName = null;
+      
+      // ========== LOAD GEOJSON ==========
+      fetch("assets/jogja-wilayah.geojson")
+        .then((res) => res.json())
+        .then((geojsonData) => {
+          console.log("✅ GeoJSON loaded successfully!");
+          
+          // WARNA UNTUK TIAP KABUPATEN
+          var districtColors = {
+            "Kota Yogyakarta": "#FF6B6B",
+            "Sleman": "#FFD700",
+            "Bantul": "#9B59B6",
+            "Kulon Progo": "#1DD1A1",
+            "Gunungkidul": "#54A0FF"
+          };
+          
+          // Function untuk cari nama kabupaten dari properties
+          function findDistrictName(properties) {
+            var possibleKeys = ['name', 'NAME', 'nama_kab', 'kabupaten', 'KABUPATEN', 
+                               'kab_name', 'wilayah', 'WILAYAH', 'label', 'LABEL'];
+            
+            for (var i = 0; i < possibleKeys.length; i++) {
+              var key = possibleKeys[i];
+              if (properties[key]) {
+                var name = properties[key].toString();
+                
+                // Normalize nama
+                if (name.includes('YOGYA') || name.includes('Yogyakarta')) return "Kota Yogyakarta";
+                if (name.includes('SLEMAN') || name.includes('Sleman')) return "Sleman";
+                if (name.includes('BANTUL') || name.includes('Bantul')) return "Bantul";
+                if (name.includes('KULON') || name.includes('Kulon')) return "Kulon Progo";
+                if (name.includes('GUNUNG') || name.includes('Gunung')) return "Gunungkidul";
+                
+                return name;
+              }
+            }
+            
+            // Jika tidak ditemukan, coba semua properties
+            for (var key in properties) {
+              var value = properties[key].toString().toLowerCase();
+              if (value.includes('yogya')) return "Kota Yogyakarta";
+              if (value.includes('sleman')) return "Sleman";
+              if (value.includes('bantul')) return "Bantul";
+              if (value.includes('kulon')) return "Kulon Progo";
+              if (value.includes('gunung')) return "Gunungkidul";
+            }
+            
+            return "Unknown";
+          }
+          
+          // Function untuk dapatkan warna
+          function getColor(districtName) {
+            return districtColors[districtName] || "#CCCCCC";
+          }
+          
+          // Style function biasa
+          function normalStyle(feature) {
+            var districtName = findDistrictName(feature.properties);
+            var color = getColor(districtName);
+            
+            return {
+              fillColor: color,
+              weight: 2,
+              opacity: 0.8,
+              color: '#333',
+              fillOpacity: 0.5
+            };
+          }
+          
+          // On each feature
+          function onEachFeature(feature, layer) {
+            var districtName = findDistrictName(feature.properties);
+            
+            layer.bindPopup(`
+              <div style="padding: 12px; min-width: 200px;">
+                <h3 style="margin: 0 0 10px 0; color: ${getColor(districtName)}">
+                  ${districtName}
+                </h3>
+                <p>Daerah Istimewa Yogyakarta</p>
+              </div>
+            `);
+            
+            // Simpan nama district di layer
+            layer._districtName = districtName;
+            
+            // Mouse events
+            layer.on('mouseover', function(e) {
+              if (this._districtName !== selectedDistrictName) {
+                this.setStyle({
+                  fillOpacity: 0.7,
+                  weight: 3,
+                  color: '#666'
+                });
+              }
+            });
+            
+            layer.on('mouseout', function(e) {
+              if (this._districtName !== selectedDistrictName) {
+                this.setStyle(normalStyle(feature));
+              }
+            });
+            
+            // Click event pada polygon
+            layer.on('click', function(e) {
+              var clickedDistrict = this._districtName;
+              highlightDistrict(clickedDistrict);
+              zoomToDistrict(clickedDistrict, true);
+            });
+          }
+          
+          // Add to map
+          geoJsonLayer = L.geoJSON(geojsonData, {
+            style: normalStyle,
+            onEachFeature: onEachFeature
+          }).addTo(map);
+          
+          console.log("✅ GeoJSON added to map with colors!");
+          
+        })
+        .catch((err) => {
+          console.error("❌ Error loading GeoJSON:", err);
+          showFallbackColors();
+        });
+      
+      // ========== HIGHLIGHT DISTRICT FUNCTION ==========
+      function highlightDistrict(districtName) {
+        // Hapus highlight sebelumnya
+        if (selectedDistrictLayer) {
+          selectedDistrictLayer.setStyle({
+            fillColor: getColor(selectedDistrictName),
+            weight: 2,
+            opacity: 0.8,
+            color: '#333',
+            fillOpacity: 0.5
+          });
+        }
+        
+        // Update UI legend
+        document.querySelectorAll('.legend-item').forEach(item => {
+          item.classList.remove('active');
+          if (item.getAttribute('data-district') === districtName) {
+            item.classList.add('active');
+          }
+        });
+        
+        // Cari layer yang sesuai dan highlight
+        geoJsonLayer.eachLayer(function(layer) {
+          if (layer._districtName === districtName) {
+            layer.setStyle({
+              fillColor: getColor(districtName),
+              weight: 4, // LEBIH TEBAL
+              opacity: 1,
+              color: '#FF0000', // Outline merah
+              fillOpacity: 0.7
+            });
+            selectedDistrictLayer = layer;
+            selectedDistrictName = districtName;
+          }
+        });
+      }
+      
+      // ========== ZOOM TO DISTRICT (ZOOM PAS) ==========
+      function zoomToDistrict(districtName, smooth = true) {
+        // ZOOM LEVEL YANG PAS
+        var zoomLevels = {
+          "Kota Yogyakarta": 13,
+          "Sleman": 11,
+          "Bantul": 11,
+          "Kulon Progo": 11,
+          "Gunungkidul": 10
+        };
+        
+        // PUSAT WILAYAH
+        var districtCenters = {
+          "Kota Yogyakarta": [-7.80, 110.375],
+          "Sleman": [-7.68, 110.38],
+          "Bantul": [-7.88, 110.38],
+          "Kulon Progo": [-7.80, 110.175],
+          "Gunungkidul": [-7.92, 110.60]
+        };
+        
+        var zoom = zoomLevels[districtName] || 11;
+        var center = districtCenters[districtName] || [-7.9, 110.45];
+        
+        if (smooth) {
+          // Zoom smooth dengan flyTo
+          map.flyTo(center, zoom, {
+            duration: 1,
+            easeLinearity: 0.25
+          });
+        } else {
+          // Zoom langsung
+          map.setView(center, zoom);
+        }
+      }
+      
+      // ========== PETSHOP DATA ==========
+      var petshopIcon = L.icon({
+        iconUrl: "assets/pet-marker.png",
+        iconSize: [40, 40],
+        iconAnchor: [20, 40],
+        popupAnchor: [0, -40],
+      });
+      
+      var petshops = [
+        {
+          name: "Owl Petshop Jogja", lat: -7.7467127, lng: 110.3822572,
+          address: "Jl. Kaliurang KM 5, Yogyakarta", phone: "(0274) 123456",
+          services: "Grooming, Veterinary, Pet Food", hours: "09:00 - 21:00",
+          rating: "4.5/5"
+        },
+        {
+          name: "Pet Lovers Center", lat: -7.7892, lng: 110.3521,
+          address: "Jl. Sudirman No. 45, Yogyakarta", phone: "(0274) 654321",
+          services: "Pet Hotel, Training, Accessories", hours: "08:00 - 20:00",
+          rating: "4.2/5"
+        },
+        {
+          name: "Happy Tails Petshop", lat: -7.7623, lng: 110.4015,
+          address: "Jl. Magelang No. 78, Yogyakarta", phone: "(0274) 987654",
+          services: "Adoption, Grooming, Supplies", hours: "10:00 - 22:00",
+          rating: "4.7/5"
+        }
+      ];
+      
+      var petshopLayer = L.layerGroup();
+      
+      petshops.forEach(function (shop, index) {
+        var marker = L.marker([shop.lat, shop.lng], { icon: petshopIcon })
+          .bindPopup(`
+            <div style="padding: 10px;">
+              <h3 style="margin: 0; color: #2c3e50;">${shop.name}</h3>
+              <p><strong>📍 Alamat:</strong> ${shop.address}</p>
+              <p><strong>📞 Telepon:</strong> ${shop.phone}</p>
+              <p><strong>🛠️ Layanan:</strong> ${shop.services}</p>
+              <p><strong>🕐 Jam Operasi:</strong> ${shop.hours}</p>
+              <p><strong>⭐ Rating:</strong> ${shop.rating}</p>
+            </div>
+          `)
+          .addTo(petshopLayer);
+      });
+      
+      petshopLayer.addTo(map);
+      
+      // ========== FALLBACK JIKA GEOJSON GAGAL ==========
+      function showFallbackColors() {
+        console.log("Showing fallback colored areas...");
+        
+        var colors = {
+          "Kota Yogyakarta": "#FF6B6B",
+          "Sleman": "#FFD700",
+          "Bantul": "#9B59B6",
+          "Kulon Progo": "#1DD1A1",
+          "Gunungkidul": "#54A0FF"
+        };
+        
+        for (var district in colors) {
+          var latlngs = getDistrictBounds(district);
+          var polygon = L.polygon(latlngs, {
+            fillColor: colors[district],
+            fillOpacity: 0.6,
+            color: '#333',
+            weight: 2
+          }).bindPopup(`<b>${district}</b>`).addTo(map);
+          
+          // Simpan nama district
+          polygon._districtName = district;
+          
+          // Add click event
+          polygon.on('click', function(e) {
+            var districtName = this._districtName;
+            highlightDistrict(districtName);
+            zoomToDistrict(districtName, true);
+          });
+        }
+      }
+      
+      function getColor(districtName) {
+        var colors = {
+          "Kota Yogyakarta": "#FF6B6B",
+          "Sleman": "#FFD700",
+          "Bantul": "#9B59B6",
+          "Kulon Progo": "#1DD1A1",
+          "Gunungkidul": "#54A0FF"
+        };
+        return colors[districtName] || "#CCCCCC";
+      }
+      
+      function getDistrictBounds(district) {
+        var bounds = {
+          "Kota Yogyakarta": [[-7.82, 110.35], [-7.78, 110.35], [-7.78, 110.40], [-7.82, 110.40]],
+          "Sleman": [[-7.70, 110.30], [-7.60, 110.30], [-7.60, 110.45], [-7.70, 110.45]],
+          "Bantul": [[-7.90, 110.30], [-7.80, 110.30], [-7.80, 110.45], [-7.90, 110.45]],
+          "Kulon Progo": [[-7.85, 110.10], [-7.75, 110.10], [-7.75, 110.25], [-7.85, 110.25]],
+          "Gunungkidul": [[-8.00, 110.50], [-7.85, 110.50], [-7.85, 110.70], [-8.00, 110.70]]
+        };
+        return bounds[district] || [[-7.9, 110.4], [-7.8, 110.4], [-7.8, 110.5], [-7.9, 110.5]];
+      }
+      
+      // ========== OTHER FUNCTIONS ==========
+      function updateScale() {
+        var zoom = map.getZoom();
+        var scales = {
+          8: "1:2,000,000",
+          9: "1:1,000,000", 
+          10: "1:500,000",
+          11: "1:250,000",
+          12: "1:100,000",
+          13: "1:50,000",
+          14: "1:25,000",
+          15: "1:10,000",
+          16: "1:5,000",
+          17: "1:2,500"
+        };
+        document.getElementById('scaleValue').textContent = scales[zoom] || "1:100,000";
+      }
+      
+      map.on('zoomend', updateScale);
+      updateScale();
+      
+      // ========== LEGEND CLICK EVENTS ==========
+      document.querySelectorAll('.legend-item').forEach(function(item) {
+        item.addEventListener('click', function() {
+          var districtName = this.getAttribute('data-district');
+          
+          // Highlight district
+          highlightDistrict(districtName);
+          
+          // Zoom dengan level yang pas
+          zoomToDistrict(districtName, true);
+        });
+      });
+      
+      // ========== RESET BUTTON ==========
+      document.getElementById('resetButton').addEventListener('click', function() {
+        // Reset map view
+        map.setView([-7.9, 110.45], 10);
+        
+        // Hapus highlight
+        if (selectedDistrictLayer) {
+          selectedDistrictLayer.setStyle({
+            fillColor: getColor(selectedDistrictName),
+            weight: 2,
+            opacity: 0.8,
+            color: '#333',
+            fillOpacity: 0.5
+          });
+          selectedDistrictLayer = null;
+          selectedDistrictName = null;
+        }
+        
+        // Reset legend UI
+        document.querySelectorAll('.legend-item').forEach(item => {
+          item.classList.remove('active');
+        });
+        
+        // Button feedback
+        var originalText = this.textContent;
+        this.textContent = "✓ Peta Direset";
+        this.style.background = "linear-gradient(to right, #27ae60, #219653)";
+        
+        setTimeout(() => {
+          this.textContent = originalText;
+          this.style.background = "linear-gradient(to right, #e74c3c, #c0392b)";
+        }, 1500);
+      });
+      
+      // ========== COORDINATE TRACKING ==========
+      function updateCoordinates(e) {
+        var lat = e.latlng ? e.latlng.lat.toFixed(6) : map.getCenter().lat.toFixed(6);
+        var lng = e.latlng ? e.latlng.lng.toFixed(6) : map.getCenter().lng.toFixed(6);
+        var zoom = map.getZoom();
+        
+        document.getElementById('latValue').textContent = lat + "°";
+        document.getElementById('lngValue').textContent = lng + "°";
+        document.getElementById('zoomValue').textContent = zoom;
+      }
+      
+      map.on('mousemove', updateCoordinates);
+      map.on('move', function() {
+        updateCoordinates({ latlng: map.getCenter() });
+      });
+      map.on('zoomend', function() {
+        updateCoordinates({ latlng: map.getCenter() });
+      });
+      
+      // Initial coordinate update
+      updateCoordinates({ latlng: map.getCenter() });
+    </script>
+  </body>
+</html>
