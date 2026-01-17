@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="black" />
     <title>WebGIS - Sebaran Petshop DIY</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -19,80 +19,71 @@
       body { 
         background-color: #f0f2f5;
         color: #333;
-        min-height: 100vh;
+        height: 100vh;
         overflow: hidden;
       }
       
-      /* HEADER - RESPONSIF */
+      /* HEADER */
       .header {
         background: linear-gradient(135deg, #1a5276 0%, #2e86c1 100%);
         color: white; 
-        padding: clamp(12px, 4vw, 20px);
+        padding: 20px;
         text-align: center;
         box-shadow: 0 4px 12px rgba(0,0,0,0.1);
       }
       
       .header h1 { 
         margin: 0 0 8px 0; 
-        font-size: clamp(18px, 5vw, 26px);
+        font-size: 26px;
         font-weight: 600;
-        line-height: 1.3;
-        padding: 0 10px;
       }
       
       .header p { 
         margin: 0; 
-        font-size: clamp(12px, 3vw, 14px); 
+        font-size: 14px; 
         opacity: 0.9;
-        max-width: min(800px, 90vw);
+        max-width: 800px;
         margin: 0 auto;
         line-height: 1.5;
-        padding: 0 10px;
       }
       
-      /* MAIN CONTAINER - FLEXBOX RESPONSIF */
+      /* MAIN CONTAINER */
       .container { 
         display: flex; 
-        flex-direction: row;
-        height: calc(100vh - clamp(90px, 15vh, 120px));
+        height: calc(100vh - 110px);
         gap: 0;
-        overflow: hidden;
       }
       
       /* LEGENDA SIDEBAR */
       .legend-sidebar {
-        width: min(300px, 30vw); 
-        min-width: 250px;
+        width: 280px; 
         background: white; 
-        padding: clamp(15px, 2vw, 20px);
+        padding: 20px;
         box-shadow: 2px 0 10px rgba(0,0,0,0.08);
         overflow-y: auto;
         display: flex;
         flex-direction: column;
-        flex-shrink: 0;
       }
       
       .legend-title {
         color: #2c3e50; 
-        margin-bottom: clamp(15px, 3vh, 20px); 
-        padding-bottom: 10px;
+        margin-bottom: 20px; 
+        padding-bottom: 12px;
         border-bottom: 3px solid #3498db; 
         text-align: center;
-        font-size: clamp(16px, 2vw, 18px); 
+        font-size: 18px; 
         font-weight: 700;
       }
       
       .legend-items {
         flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: clamp(8px, 1.5vh, 12px);
       }
       
       .legend-item {
         display: flex; 
         align-items: center; 
-        padding: clamp(10px, 2vh, 12px) clamp(12px, 1.5vw, 15px); 
+        margin-bottom: 12px;
+        padding: 12px 15px; 
         border-radius: 8px; 
         border: 1px solid #eaeaea;
         cursor: pointer;
@@ -113,21 +104,19 @@
       }
       
       .color-box {
-        width: clamp(18px, 2vw, 22px); 
-        height: clamp(18px, 2vw, 22px); 
+        width: 22px; 
+        height: 22px; 
         border-radius: 4px;
-        margin-right: clamp(10px, 2vw, 15px); 
+        margin-right: 15px; 
         border: 2px solid white;
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        flex-shrink: 0;
       }
       
       .legend-label { 
         font-weight: 600; 
         flex: 1; 
-        font-size: clamp(14px, 1.5vw, 15px);
+        font-size: 15px;
         color: #444;
-        word-break: break-word;
       }
       
       /* RESET BUTTON */
@@ -135,16 +124,15 @@
         background: linear-gradient(to right, #e74c3c, #c0392b);
         color: white; 
         border: none; 
-        padding: clamp(12px, 2vh, 14px);
+        padding: 14px;
         width: 100%; 
         border-radius: 8px; 
         font-weight: 600; 
         cursor: pointer;
-        margin-top: clamp(15px, 3vh, 20px);
-        font-size: clamp(14px, 1.5vw, 15px);
+        margin-top: 20px;
+        font-size: 15px;
         transition: all 0.3s ease;
         letter-spacing: 0.5px;
-        flex-shrink: 0;
       }
       
       .reset-btn:hover {
@@ -152,27 +140,25 @@
         box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
       }
       
-      /* MAP AREA - RESPONSIF PENTING! */
+      /* MAP AREA */
       .map-area { 
         flex: 1; 
         position: relative;
         background: #e9ecef;
-        min-width: 0; /* PENTING untuk flex overflow */
       }
       
       #map { 
         height: 100%; 
         width: 100%;
-        z-index: 1;
       }
       
       /* SCALE CONTROL */
       .scale-control {
         position: absolute; 
-        bottom: clamp(60px, 10vh, 70px); 
-        left: clamp(10px, 2vw, 20px);
+        bottom: 70px; 
+        left: 20px;
         background: rgba(255, 255, 255, 0.95); 
-        padding: clamp(8px, 1.5vh, 10px) clamp(12px, 1.5vw, 15px); 
+        padding: 10px 15px; 
         border-radius: 8px;
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); 
         font-weight: 600;
@@ -181,29 +167,24 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: clamp(12px, 1.5vw, 14px);
-        max-width: 90%;
+        font-size: 14px;
       }
       
       .scale-label {
         color: #555;
-        white-space: nowrap;
       }
       
       .scale-value {
         color: #2c3e50;
         font-weight: 700;
-        font-size: clamp(13px, 1.5vw, 15px);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 15px;
       }
       
-      /* COMPASS - RESPONSIF */
+      /* COMPASS - SUPER GEDE */
       .compass-container {
         position: absolute; 
-        top: clamp(50px, 8vh, 70px); 
-        right: clamp(100px, 15vw, 140px);
+        top: 70px; 
+        right: 140px; /* DIKASIH JARAK DARI LAYER CONTROL */
         z-index: 800;
         display: flex;
         flex-direction: column;
@@ -212,8 +193,8 @@
       }
       
       .compass {
-        width: clamp(70px, 12vw, 120px);
-        height: clamp(70px, 12vw, 120px);
+        width: 120px; /* SUPER GEDE */
+        height: 120px; /* SUPER GEDE */
         background: transparent;
         border-radius: 50%;
         display: flex;
@@ -230,22 +211,22 @@
         object-fit: contain;
       }
       
-      /* LAYER CONTROL */
+      /* LAYER CONTROL - POSISI DIATAS COMPASS */
       .leaflet-control-layers {
         border-radius: 8px !important;
         overflow: hidden !important;
         box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
-        margin-top: clamp(50px, 8vh, 70px) !important;
-        margin-right: clamp(15px, 3vw, 20px) !important;
+        margin-top: 70px !important; /* JAUH DARI ATAS */
+        margin-right: 20px !important; /* JAUH DARI KANAN */
       }
       
       .leaflet-control-layers-toggle {
-        width: clamp(35px, 5vw, 40px) !important;
-        height: clamp(35px, 5vw, 40px) !important;
+        width: 40px !important;
+        height: 40px !important;
         border-radius: 6px !important;
       }
       
-      /* COORDINATE FOOTER - RESPONSIF */
+      /* COORDINATE FOOTER */
       .coordinate-footer {
         position: absolute;
         bottom: 0;
@@ -253,422 +234,111 @@
         right: 0;
         background: rgba(26, 35, 126, 0.95);
         color: white;
-        padding: clamp(8px, 1.5vh, 12px) clamp(15px, 3vw, 20px);
+        padding: 12px 20px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         z-index: 800;
         border-top: 2px solid #3498db;
-        flex-wrap: wrap;
-        gap: clamp(8px, 1.5vh, 10px);
       }
       
       .coord-item {
         display: flex;
         align-items: center;
-        gap: clamp(8px, 1.5vw, 10px);
-        flex: 1;
-        min-width: min(200px, 30vw);
+        gap: 10px;
       }
       
       .coord-icon {
         background: rgba(255, 255, 255, 0.15);
-        width: clamp(28px, 4vw, 34px);
-        height: clamp(28px, 4vw, 34px);
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: clamp(14px, 2vw, 16px);
-        flex-shrink: 0;
+        font-size: 16px;
       }
       
       .coord-values {
         display: flex;
         flex-direction: column;
-        flex: 1;
-        min-width: 0;
       }
       
       .coord-label {
-        font-size: clamp(10px, 1.5vw, 11px);
+        font-size: 11px;
         opacity: 0.8;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         margin-bottom: 2px;
-        white-space: nowrap;
       }
       
       .coord-value {
         font-family: 'Consolas', 'Monaco', monospace;
-        font-size: clamp(12px, 2vw, 14px);
+        font-size: 14px;
         font-weight: 600;
         background: rgba(255, 255, 255, 0.1);
-        padding: clamp(4px, 1vh, 5px) clamp(8px, 1.5vw, 10px);
+        padding: 5px 10px;
         border-radius: 5px;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        min-width: 160px;
       }
       
-      /* ========== RESPONSIVE BREAKPOINTS ========== */
-      
-      /* TABLET LANDSCAPE (1025px - 1200px) */
-      @media (max-width: 1200px) {
-        .legend-sidebar {
-          width: min(280px, 28vw);
-        }
-        
-        .compass-container {
-          right: clamp(90px, 12vw, 120px);
-        }
-        
-        .compass {
-          width: clamp(80px, 10vw, 100px);
-          height: clamp(80px, 10vw, 100px);
-        }
-      }
-      
-      /* TABLET PORTRAIT (769px - 1024px) */
+      /* RESPONSIVE */
       @media (max-width: 1024px) {
         .container {
           flex-direction: column;
-          height: calc(100vh - clamp(80px, 12vh, 100px));
-          overflow: auto;
+          height: auto;
         }
         
         .legend-sidebar {
           width: 100%;
           height: auto;
-          padding: clamp(12px, 3vw, 15px);
-          max-height: 35vh;
-          box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-          min-width: unset;
+          padding: 15px;
         }
         
         .legend-items {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
           gap: 10px;
-        }
-        
-        .legend-item {
-          margin-bottom: 0;
-        }
-        
-        .map-area {
-          height: 65vh;
-          min-height: 350px;
-          flex: unset;
-        }
-        
-        .coordinate-footer {
-          flex-direction: row;
-          gap: clamp(10px, 2vw, 15px);
-          padding: clamp(8px, 1.5vh, 10px) clamp(12px, 2vw, 15px);
-        }
-        
-        .coord-item {
-          min-width: min(160px, 25vw);
-          flex: 0 1 auto;
-        }
-        
-        .compass-container {
-          top: clamp(40px, 6vh, 50px);
-          right: clamp(70px, 10vw, 100px);
-        }
-        
-        .compass {
-          width: clamp(70px, 8vw, 90px);
-          height: clamp(70px, 8vw, 90px);
-        }
-        
-        .leaflet-control-layers {
-          margin-top: clamp(40px, 6vh, 50px) !important;
-          margin-right: clamp(12px, 2vw, 15px) !important;
-        }
-        
-        .scale-control {
-          bottom: clamp(70px, 10vh, 80px);
-          left: clamp(10px, 2vw, 15px);
-          font-size: clamp(11px, 1.5vw, 13px);
-        }
-      }
-      
-      /* MOBILE LANDSCAPE (481px - 768px) */
-      @media (max-width: 768px) {
-        .header {
-          padding: clamp(10px, 3vw, 15px);
-        }
-        
-        .header h1 {
-          font-size: clamp(16px, 4vw, 18px);
-          margin-bottom: 5px;
-        }
-        
-        .header p {
-          font-size: clamp(11px, 2.5vw, 12px);
-        }
-        
-        .container {
-          height: calc(100vh - clamp(70px, 10vh, 85px));
-        }
-        
-        .legend-title {
-          font-size: clamp(15px, 3vw, 16px);
-          margin-bottom: clamp(12px, 2vh, 15px);
-          padding-bottom: 8px;
-        }
-        
-        .legend-items {
-          grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-          gap: 8px;
-        }
-        
-        .legend-item {
-          padding: clamp(8px, 1.5vh, 10px) clamp(10px, 2vw, 12px);
-        }
-        
-        .legend-label {
-          font-size: clamp(13px, 2vw, 14px);
-        }
-        
-        .color-box {
-          width: clamp(16px, 3vw, 18px);
-          height: clamp(16px, 3vw, 18px);
-          margin-right: clamp(8px, 1.5vw, 10px);
-        }
-        
-        .reset-btn {
-          padding: clamp(10px, 1.8vh, 12px);
-          font-size: clamp(13px, 2vw, 14px);
-          margin-top: clamp(12px, 2vh, 15px);
         }
         
         .coordinate-footer {
           flex-direction: column;
-          gap: clamp(6px, 1vh, 8px);
-          padding: clamp(6px, 1.2vh, 8px) clamp(10px, 2vw, 12px);
-        }
-        
-        .coord-item {
-          min-width: 100%;
-          flex: 1;
-        }
-        
-        .coord-value {
-          font-size: clamp(11px, 1.8vw, 13px);
+          gap: 10px;
+          padding: 10px;
         }
         
         .compass-container {
-          top: clamp(30px, 5vh, 40px);
-          right: clamp(50px, 8vw, 80px);
+          top: 50px;
+          right: 100px;
         }
         
         .compass {
-          width: clamp(60px, 7vw, 70px);
-          height: clamp(60px, 7vw, 70px);
+          width: 90px;
+          height: 90px;
         }
         
         .leaflet-control-layers {
-          margin-top: clamp(30px, 5vh, 40px) !important;
-          margin-right: clamp(8px, 1.5vw, 10px) !important;
-        }
-        
-        .scale-control {
-          bottom: clamp(80px, 12vh, 90px);
-          left: clamp(8px, 1.5vw, 10px);
-          padding: clamp(6px, 1.2vh, 8px) clamp(10px, 1.5vw, 12px);
-          font-size: clamp(10px, 1.5vw, 12px);
-        }
-        
-        .coord-icon {
-          width: clamp(24px, 4vw, 28px);
-          height: clamp(24px, 4vw, 28px);
-          font-size: clamp(12px, 2vw, 14px);
-        }
-        
-        .coord-label {
-          font-size: clamp(9px, 1.5vw, 10px);
+          margin-top: 50px !important;
+          margin-right: 15px !important;
         }
       }
       
-      /* MOBILE PORTRAIT (320px - 480px) */
-      @media (max-width: 480px) {
-        .header {
-          padding: clamp(8px, 2vw, 12px);
-        }
-        
+      @media (max-width: 768px) {
         .header h1 {
-          font-size: clamp(14px, 3.5vw, 16px);
-        }
-        
-        .header p {
-          font-size: clamp(10px, 2vw, 11px);
-        }
-        
-        .legend-sidebar {
-          padding: clamp(10px, 2vw, 12px);
-          max-height: 30vh;
-        }
-        
-        .legend-title {
-          font-size: clamp(14px, 2.5vw, 15px);
-        }
-        
-        .legend-items {
-          grid-template-columns: 1fr;
-          gap: 6px;
+          font-size: 22px;
         }
         
         .compass-container {
-          top: clamp(25px, 4vh, 30px);
-          right: clamp(40px, 6vw, 60px);
+          right: 80px;
         }
         
         .compass {
-          width: clamp(50px, 6vw, 60px);
-          height: clamp(50px, 6vw, 60px);
+          width: 70px;
+          height: 70px;
         }
         
         .leaflet-control-layers {
-          margin-top: clamp(25px, 4vh, 30px) !important;
-          margin-right: clamp(6px, 1vw, 8px) !important;
-        }
-        
-        .scale-control {
-          bottom: clamp(85px, 13vh, 100px);
-          left: clamp(6px, 1vw, 8px);
-          padding: clamp(5px, 1vh, 6px) clamp(8px, 1.2vw, 10px);
-          font-size: clamp(9px, 1.2vw, 11px);
-        }
-        
-        .coord-icon {
-          width: clamp(22px, 3.5vw, 24px);
-          height: clamp(22px, 3.5vw, 24px);
-          font-size: clamp(11px, 1.8vw, 12px);
-        }
-        
-        .coord-label {
-          font-size: clamp(8px, 1.2vw, 9px);
-        }
-        
-        .coord-value {
-          font-size: clamp(10px, 1.5vw, 12px);
-          padding: clamp(3px, 0.8vh, 4px) clamp(6px, 1vw, 8px);
-        }
-        
-        .map-area {
-          min-height: 300px;
-        }
-      }
-      
-      /* VERY SMALL PHONES (< 320px) */
-      @media (max-width: 320px) {
-        .compass-container {
-          right: clamp(30px, 5vw, 50px);
-        }
-        
-        .compass {
-          width: clamp(40px, 5vw, 50px);
-          height: clamp(40px, 5vw, 50px);
-        }
-        
-        .leaflet-control-layers {
-          margin-right: clamp(4px, 0.8vw, 6px) !important;
-        }
-        
-        .legend-items {
-          grid-template-columns: 1fr;
-          gap: 4px;
-        }
-        
-        .legend-item {
-          padding: 8px 10px;
-        }
-        
-        .color-box {
-          width: 16px;
-          height: 16px;
-          margin-right: 8px;
-        }
-      }
-      
-      /* ORIENTATION LANDSCAPE - SPECIAL CASE */
-      @media (max-height: 600px) and (orientation: landscape) {
-        .container {
-          flex-direction: row !important;
-          height: calc(100vh - clamp(60px, 10vh, 80px)) !important;
-        }
-        
-        .legend-sidebar {
-          width: clamp(220px, 25vw, 250px) !important;
-          max-height: none !important;
-          padding: clamp(8px, 1.5vh, 10px) !important;
-        }
-        
-        .map-area {
-          height: auto !important;
-          min-height: auto !important;
-          flex: 1 !important;
-        }
-        
-        .header {
-          padding: clamp(8px, 1.5vh, 10px) !important;
-        }
-        
-        .header h1 {
-          font-size: clamp(14px, 2.5vw, 16px) !important;
-          margin-bottom: 2px !important;
-        }
-        
-        .header p {
-          font-size: clamp(10px, 1.8vw, 11px) !important;
-        }
-        
-        .legend-title {
-          font-size: clamp(14px, 2vw, 15px) !important;
-          margin-bottom: clamp(8px, 1.5vh, 10px) !important;
-          padding-bottom: 5px !important;
-        }
-        
-        .legend-items {
-          display: flex !important;
-          flex-direction: column !important;
-          gap: 6px !important;
-        }
-        
-        .coordinate-footer {
-          flex-direction: row !important;
-          gap: 10px !important;
-          padding: 8px 12px !important;
-        }
-      }
-      
-      /* PRINT STYLES */
-      @media print {
-        .header {
-          background: #1a5276 !important;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-        
-        .reset-btn {
-          display: none;
-        }
-        
-        .compass-container {
-          display: none;
-        }
-        
-        .leaflet-control-layers {
-          display: none !important;
-        }
-        
-        .scale-control {
-          background: white !important;
-          color: black !important;
+          margin-top: 40px !important;
         }
       }
     </style>
@@ -720,9 +390,11 @@
       
       <!-- MAP AREA -->
       <div class="map-area">
-        <!-- COMPASS -->
+
+        <!-- COMPASS SUPER GEDE -->
         <div class="compass-container">
           <div class="compass">
+            <!-- KOMPAS DARI FOLDER ASSETS KAMU - GEDE BANGET -->
             <img src="assets/compass.png" alt="Kompas" id="compassImage">
           </div>
         </div>
@@ -774,9 +446,7 @@
     <script>
       // ========== INITIALIZE MAP ==========
       var map = L.map("map", {
-        zoomControl: false,
-        tap: false, // Better mobile performance
-        preferCanvas: true // Better performance for markers
+        zoomControl: false
       }).setView([-7.9, 110.45], 10);
       
       // Add zoom control
@@ -789,16 +459,14 @@
         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
         { 
           maxZoom: 19, 
-          attribution: '© OpenStreetMap',
-          detectRetina: true // Better for high-DPI screens
+          attribution: '© OpenStreetMap'
         }
       ).addTo(map);
       
       var satellite = L.tileLayer(
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         { 
-          attribution: "© Esri",
-          detectRetina: true
+          attribution: "© Esri"
         }
       );
       
@@ -806,12 +474,11 @@
         "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
         { 
           maxZoom: 17, 
-          attribution: '© OpenTopoMap',
-          detectRetina: true
+          attribution: '© OpenTopoMap'
         }
       );
       
-      // ========== LAYER CONTROL ==========
+      // ========== LAYER CONTROL - POSISI TERPISAH ==========
       L.control.layers({
         "🗺️ Peta Standar": openstreetmap,
         "🛰️ Citra Satelit": satellite,
@@ -825,48 +492,6 @@
       var geoJsonLayer;
       var selectedDistrictLayer = null;
       var selectedDistrictName = null;
-      var petshopLayer;
-      
-      // ========== RESIZE HANDLER ==========
-      function handleResize() {
-        setTimeout(function() {
-          map.invalidateSize();
-          console.log("✅ Map resized untuk device baru");
-          
-          // Adjust compass position untuk mobile
-          var compass = document.querySelector('.compass-container');
-          if (window.innerWidth <= 768) {
-            if (compass) {
-              compass.style.right = window.innerWidth <= 480 ? '40px' : '60px';
-              compass.style.top = window.innerWidth <= 480 ? '25px' : '30px';
-            }
-          } else {
-            if (compass) {
-              compass.style.right = '';
-              compass.style.top = '';
-            }
-          }
-        }, 100);
-      }
-      
-      // Debounce function untuk performance
-      function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-          const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-          };
-          clearTimeout(timeout);
-          timeout = setTimeout(later, wait);
-        };
-      }
-      
-      const debouncedResize = debounce(handleResize, 250);
-      window.addEventListener('resize', debouncedResize);
-      window.addEventListener('orientationchange', function() {
-        setTimeout(handleResize, 300);
-      });
       
       // ========== LOAD GEOJSON ==========
       fetch("assets/jogja-wilayah.geojson")
@@ -874,6 +499,7 @@
         .then((geojsonData) => {
           console.log("✅ GeoJSON loaded successfully!");
           
+          // WARNA UNTUK TIAP KABUPATEN
           var districtColors = {
             "Kota Yogyakarta": "#FF6B6B",
             "Sleman": "#FFD700",
@@ -882,6 +508,7 @@
             "Gunungkidul": "#54A0FF"
           };
           
+          // Function untuk cari nama kabupaten dari properties
           function findDistrictName(properties) {
             var possibleKeys = ['name', 'NAME', 'nama_kab', 'kabupaten', 'KABUPATEN', 
                                'kab_name', 'wilayah', 'WILAYAH', 'label', 'LABEL'];
@@ -891,6 +518,7 @@
               if (properties[key]) {
                 var name = properties[key].toString();
                 
+                // Normalize nama
                 if (name.includes('YOGYA') || name.includes('Yogyakarta')) return "Kota Yogyakarta";
                 if (name.includes('SLEMAN') || name.includes('Sleman')) return "Sleman";
                 if (name.includes('BANTUL') || name.includes('Bantul')) return "Bantul";
@@ -901,6 +529,7 @@
               }
             }
             
+            // Jika tidak ditemukan, coba semua properties
             for (var key in properties) {
               var value = properties[key].toString().toLowerCase();
               if (value.includes('yogya')) return "Kota Yogyakarta";
@@ -913,10 +542,12 @@
             return "Unknown";
           }
           
+          // Function untuk dapatkan warna
           function getColor(districtName) {
             return districtColors[districtName] || "#CCCCCC";
           }
           
+          // Style function biasa
           function normalStyle(feature) {
             var districtName = findDistrictName(feature.properties);
             var color = getColor(districtName);
@@ -926,31 +557,27 @@
               weight: 2,
               opacity: 0.8,
               color: '#333',
-              fillOpacity: 0.5,
-              className: 'district-polygon'
+              fillOpacity: 0.5
             };
           }
           
+          // On each feature
           function onEachFeature(feature, layer) {
             var districtName = findDistrictName(feature.properties);
             
             layer.bindPopup(`
-              <div style="padding: 12px; min-width: 200px; max-width: 300px;">
+              <div style="padding: 12px; min-width: 200px;">
                 <h3 style="margin: 0 0 10px 0; color: ${getColor(districtName)}">
                   ${districtName}
                 </h3>
                 <p>Daerah Istimewa Yogyakarta</p>
-                <p style="font-size: 12px; color: #666; margin-top: 8px;">
-                  Klik untuk zoom ke wilayah ${districtName}
-                </p>
               </div>
-            `, {
-              maxWidth: 300,
-              autoPan: true
-            });
+            `);
             
+            // Simpan nama district di layer
             layer._districtName = districtName;
             
+            // Mouse events
             layer.on('mouseover', function(e) {
               if (this._districtName !== selectedDistrictName) {
                 this.setStyle({
@@ -967,6 +594,7 @@
               }
             });
             
+            // Click event pada polygon
             layer.on('click', function(e) {
               var clickedDistrict = this._districtName;
               highlightDistrict(clickedDistrict);
@@ -974,12 +602,13 @@
             });
           }
           
+          // Add to map
           geoJsonLayer = L.geoJSON(geojsonData, {
             style: normalStyle,
             onEachFeature: onEachFeature
           }).addTo(map);
           
-          console.log("✅ GeoJSON added to map!");
+          console.log("✅ GeoJSON added to map with colors!");
           
         })
         .catch((err) => {
@@ -989,6 +618,7 @@
       
       // ========== HIGHLIGHT DISTRICT FUNCTION ==========
       function highlightDistrict(districtName) {
+        // Hapus highlight sebelumnya
         if (selectedDistrictLayer) {
           selectedDistrictLayer.setStyle({
             fillColor: getColor(selectedDistrictName),
@@ -999,6 +629,7 @@
           });
         }
         
+        // Update UI legend
         document.querySelectorAll('.legend-item').forEach(item => {
           item.classList.remove('active');
           if (item.getAttribute('data-district') === districtName) {
@@ -1006,13 +637,14 @@
           }
         });
         
+        // Cari layer yang sesuai dan highlight
         geoJsonLayer.eachLayer(function(layer) {
           if (layer._districtName === districtName) {
             layer.setStyle({
               fillColor: getColor(districtName),
-              weight: 4,
+              weight: 4, // LEBIH TEBAL
               opacity: 1,
-              color: '#FF0000',
+              color: '#FF0000', // Outline merah
               fillOpacity: 0.7
             });
             selectedDistrictLayer = layer;
@@ -1021,8 +653,9 @@
         });
       }
       
-      // ========== ZOOM TO DISTRICT ==========
+      // ========== ZOOM TO DISTRICT (ZOOM PAS) ==========
       function zoomToDistrict(districtName, smooth = true) {
+        // ZOOM LEVEL YANG PAS
         var zoomLevels = {
           "Kota Yogyakarta": 13,
           "Sleman": 11,
@@ -1031,6 +664,7 @@
           "Gunungkidul": 10
         };
         
+        // PUSAT WILAYAH
         var districtCenters = {
           "Kota Yogyakarta": [-7.80, 110.375],
           "Sleman": [-7.68, 110.38],
@@ -1043,11 +677,13 @@
         var center = districtCenters[districtName] || [-7.9, 110.45];
         
         if (smooth) {
+          // Zoom smooth dengan flyTo
           map.flyTo(center, zoom, {
             duration: 1,
             easeLinearity: 0.25
           });
         } else {
+          // Zoom langsung
           map.setView(center, zoom);
         }
       }
@@ -1058,7 +694,6 @@
         iconSize: [40, 40],
         iconAnchor: [20, 40],
         popupAnchor: [0, -40],
-        className: 'petshop-icon'
       });
       
       var petshops = [
@@ -1079,38 +714,23 @@
           address: "Jl. Magelang No. 78, Yogyakarta", phone: "(0274) 987654",
           services: "Adoption, Grooming, Supplies", hours: "10:00 - 22:00",
           rating: "4.7/5"
-        },
-        {
-          name: "Pet Kingdom Sleman", lat: -7.7450, lng: 110.3700,
-          address: "Jl. Babarsari No. 45, Sleman", phone: "(0274) 555123",
-          services: "Veterinary, Pet Food, Accessories", hours: "08:00 - 20:00",
-          rating: "4.3/5"
-        },
-        {
-          name: "Cat & Dog House Bantul", lat: -7.8800, lng: 110.3300,
-          address: "Jl. Parangtritis Km 7, Bantul", phone: "(0274) 777888",
-          services: "Grooming, Pet Hotel, Supplies", hours: "09:00 - 19:00",
-          rating: "4.6/5"
         }
       ];
       
-      petshopLayer = L.layerGroup();
+      var petshopLayer = L.layerGroup();
       
       petshops.forEach(function (shop, index) {
         var marker = L.marker([shop.lat, shop.lng], { icon: petshopIcon })
           .bindPopup(`
-            <div style="padding: 12px; min-width: 250px; max-width: 350px;">
-              <h3 style="margin: 0 0 10px 0; color: #2c3e50;">${shop.name}</h3>
+            <div style="padding: 10px;">
+              <h3 style="margin: 0; color: #2c3e50;">${shop.name}</h3>
               <p><strong>📍 Alamat:</strong> ${shop.address}</p>
               <p><strong>📞 Telepon:</strong> ${shop.phone}</p>
               <p><strong>🛠️ Layanan:</strong> ${shop.services}</p>
               <p><strong>🕐 Jam Operasi:</strong> ${shop.hours}</p>
               <p><strong>⭐ Rating:</strong> ${shop.rating}</p>
             </div>
-          `, {
-            maxWidth: 350,
-            autoPan: true
-          })
+          `)
           .addTo(petshopLayer);
       });
       
@@ -1137,8 +757,10 @@
             weight: 2
           }).bindPopup(`<b>${district}</b>`).addTo(map);
           
+          // Simpan nama district
           polygon._districtName = district;
           
+          // Add click event
           polygon.on('click', function(e) {
             var districtName = this._districtName;
             highlightDistrict(districtName);
@@ -1194,15 +816,21 @@
       document.querySelectorAll('.legend-item').forEach(function(item) {
         item.addEventListener('click', function() {
           var districtName = this.getAttribute('data-district');
+          
+          // Highlight district
           highlightDistrict(districtName);
+          
+          // Zoom dengan level yang pas
           zoomToDistrict(districtName, true);
         });
       });
       
       // ========== RESET BUTTON ==========
       document.getElementById('resetButton').addEventListener('click', function() {
+        // Reset map view
         map.setView([-7.9, 110.45], 10);
         
+        // Hapus highlight
         if (selectedDistrictLayer) {
           selectedDistrictLayer.setStyle({
             fillColor: getColor(selectedDistrictName),
@@ -1215,10 +843,12 @@
           selectedDistrictName = null;
         }
         
+        // Reset legend UI
         document.querySelectorAll('.legend-item').forEach(item => {
           item.classList.remove('active');
         });
         
+        // Button feedback
         var originalText = this.textContent;
         this.textContent = "✓ Peta Direset";
         this.style.background = "linear-gradient(to right, #27ae60, #219653)";
@@ -1248,30 +878,8 @@
         updateCoordinates({ latlng: map.getCenter() });
       });
       
-      // ========== TOUCH OPTIMIZATION FOR MOBILE ==========
-      if ('ontouchstart' in window) {
-        // Optimize for touch devices
-        map.dragging._touchZoom.disable();
-        
-        // Larger hit areas for mobile
-        document.querySelectorAll('.legend-item').forEach(item => {
-          item.style.padding = '15px';
-          item.style.minHeight = '50px';
-        });
-        
-        // Larger buttons for mobile
-        document.getElementById('resetButton').style.padding = '16px';
-        
-        // Adjust popup for mobile
-        map.options.touchZoom = true;
-        map.options.scrollWheelZoom = true;
-      }
-      
       // Initial coordinate update
       updateCoordinates({ latlng: map.getCenter() });
-      
-      // Initial resize untuk pastikan map size benar
-      setTimeout(handleResize, 500);
     </script>
   </body>
 </html>
